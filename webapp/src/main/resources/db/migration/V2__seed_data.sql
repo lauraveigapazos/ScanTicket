@@ -3,14 +3,14 @@ VALUES
     ('laura', '$2a$10$i.s2ePDdrDD3EWATdy3.OekvIZwrrcIKFDTSZPjHYd2.XpHeABeNy', 'Laura', 'Veiga', 'laura@email.com', 0),
     ('carlos', '$2a$10$i.s2ePDdrDD3EWATdy3.OekvIZwrrcIKFDTSZPjHYd2.XpHeABeNy', 'Carlos', 'Gómez', 'carlos@email.com', 0);
 
--- Mock receipts for 'laura', dated relative to the first day of the current month so statistics always have data
+-- Mock receipts for 'laura', dated relative to the first day of the month this migration runs in
 INSERT INTO Receipts (userId, store, receiptDate, receiptTime, total, paymentMethod)
 VALUES
-    (1, 'Froiz', DATEADD(DAY, 2, DATEADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE)), '10:15:00', 16.47, 'Tarjeta'),
-    (1, 'Gadis', DATEADD(DAY, 6, DATEADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE)), '18:40:00', 15.95, 'Efectivo'),
-    (1, 'Mercadona', DATEADD(DAY, 10, DATEADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE)), '12:05:00', 17.35, 'Tarjeta'),
-    (1, 'Froiz', DATEADD(DAY, 14, DATEADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE)), '19:30:00', 25.17, 'Tarjeta'),
-    (1, 'Gadis', DATEADD(DAY, 19, DATEADD(MONTH, -1, DATEADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE))), '11:20:00', 11.70, 'Efectivo');
+    (1, 'Froiz', TIMESTAMPADD(DAY, 2, TIMESTAMPADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE)), '10:15:00', 16.47, 'Tarjeta'),
+    (1, 'Gadis', TIMESTAMPADD(DAY, 6, TIMESTAMPADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE)), '18:40:00', 15.95, 'Efectivo'),
+    (1, 'Mercadona', TIMESTAMPADD(DAY, 10, TIMESTAMPADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE)), '12:05:00', 17.35, 'Tarjeta'),
+    (1, 'Froiz', TIMESTAMPADD(DAY, 14, TIMESTAMPADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE)), '19:30:00', 25.17, 'Tarjeta'),
+    (1, 'Gadis', TIMESTAMPADD(DAY, 19, TIMESTAMPADD(MONTH, -1, TIMESTAMPADD(DAY, 1 - EXTRACT(DAY FROM CURRENT_DATE), CURRENT_DATE))), '11:20:00', 11.70, 'Efectivo');
 
 INSERT INTO ReceiptItems (receiptId, name, quantity, unit, unitPrice, totalPrice, category, userCategory)
 VALUES

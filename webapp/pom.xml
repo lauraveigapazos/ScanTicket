@@ -53,25 +53,39 @@
 		<!-- ============= DATABASE PROFILES ============== -->
 		<!-- ============================================== -->
 		<profile>
-			<!-- H2 database profile -->
-			<!-- Prepares the project to make use of an H2 in-memory database -->
-			<id>h2</id>
+			<!-- MySQL database profile (default) -->
+			<!-- Persistent database; credentials come from DB_USER and DB_PASSWORD -->
+			<id>mysql</id>
 			<activation>
-				<!-- Active by default so it can be installed by CI -->
 				<activeByDefault>true</activeByDefault>
 			</activation>
 			<properties>
-				<!--  Data source properties -->
-				<dataSource.url>jdbc:h2:mem:scanticket</dataSource.url>
-				<testDataSource.url>jdbc:h2:mem:scanticketTest</testDataSource.url>
+				<dataSource.url>jdbc:mysql://localhost:3306/scanticket</dataSource.url>
+				<dataSource.user>scanticket</dataSource.user>
+				<dataSource.password></dataSource.password>
+			</properties>
+			<dependencies>
+				<dependency>
+					<groupId>com.mysql</groupId>
+					<artifactId>mysql-connector-j</artifactId>
+					<scope>runtime</scope>
+				</dependency>
+			</dependencies>
+		</profile>
+		<profile>
+			<!-- H2 database profile (-Ph2) -->
+			<!-- In-memory database, recreated on every start; no MySQL needed -->
+			<id>h2</id>
+			<properties>
+				<dataSource.url>jdbc:h2:mem:scanticket;MODE=MySQL</dataSource.url>
 				<dataSource.user>sa</dataSource.user>
 				<dataSource.password></dataSource.password>
 			</properties>
 			<dependencies>
 				<dependency>
-					<!-- H2 database -->
 					<groupId>com.h2database</groupId>
 					<artifactId>h2</artifactId>
+					<scope>runtime</scope>
 				</dependency>
 			</dependencies>
 		</profile>
@@ -133,9 +147,20 @@
 		</dependency>
 
 		<dependency>
+			<!-- Tests always run on in-memory H2 -->
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
-			<scope>runtime</scope>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-core</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-mysql</artifactId>
 		</dependency>
 
 		<dependency>

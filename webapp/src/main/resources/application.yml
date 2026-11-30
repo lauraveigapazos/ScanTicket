@@ -12,8 +12,8 @@ spring:
     import: optional:file:.env[.properties]
   datasource:
     url: @dataSource.url@
-    username: @dataSource.user@
-    password: @dataSource.password@
+    username: ${DB_USER:@dataSource.user@}
+    password: ${DB_PASSWORD:@dataSource.password@}
     max-active: 4
     max-idle: 2
     max-wait: 10000
@@ -26,10 +26,6 @@ spring:
       # same limit as the client; Spring's default is 1MB, which rejects most phone photos
       max-file-size: 5MB
       max-request-size: 6MB
-  sql:
-    init:
-      # data.sql is UTF-8; without this Java 17 on Windows reads it as cp1252 (PlÃ¡tano)
-      encoding: UTF-8
   devtools:
     restart:
       trigger-file: reload

@@ -1,4 +1,9 @@
 spring:
+  # tests always use in-memory H2, whatever the active Maven profile
+  datasource:
+    url: jdbc:h2:mem:scanticketTest;MODE=MySQL
+    username: sa
+    password: ""
   mail:
     host: localhost
     port: 1025

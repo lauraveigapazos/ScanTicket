@@ -7,7 +7,7 @@ Supermercados soportados: Mercadona, Alcampo y Froiz.
 
 ## Stack
 
-- Backend: Spring Boot 3.3 (Java 17), Spring Security con JWT, JPA, H2 en memoria.
+- Backend: Spring Boot 3.3 (Java 17), Spring Security con JWT, JPA, MySQL 8 con migraciones Flyway.
 - Frontend: React 18 (Create React App), React Router, Tailwind 4, Recharts.
 - OCR y categorización: Python con PaddleOCR y sentence-transformers.
 - Correo: Mailgun (SMTP).
@@ -23,7 +23,7 @@ webapp/                      aplicación (backend + frontend)
     rest/dtos                DTOs y conversores
     rest/common              JWT, seguridad y mapeo de errores
   src/main/resources/
-    schema.sql, data.sql     esquema y datos iniciales de la BD
+    db/migration/            migraciones Flyway: esquema (V1) y datos de ejemplo (V2)
     python_ocr/              OCR, parsers por supermercado y categorizador que usa la app
   frontend/                  frontend React
     src/backend/             llamadas HTTP (appFetch.js + un *Service.js por dominio)
@@ -34,6 +34,12 @@ Paddle/, Categorization/     prototipos Python independientes (la app no los usa
 ## Requisitos
 
 - JDK 17 y Maven.
+- MySQL 8 en `localhost:3306`, con una base de datos `scanticket` y un usuario con permisos sobre ella:
+  ```sql
+  CREATE DATABASE scanticket CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  CREATE USER 'scanticket'@'localhost' IDENTIFIED BY '...';
+  GRANT ALL PRIVILEGES ON scanticket.* TO 'scanticket'@'localhost';
+  ```
 - Python 3 en el `PATH` como `python`, con:
   `pip install paddlepaddle paddleocr sentence-transformers pyyaml`
   (no hay versiones fijadas; la primera ejecución descarga los modelos).
@@ -41,7 +47,7 @@ Paddle/, Categorization/     prototipos Python independientes (la app no los usa
 
 ## Configuración
 
-Copia `webapp/.env.example` a `webapp/.env` y rellena las credenciales de Mailgun y la clave JWT.
+Copia `webapp/.env.example` a `webapp/.env` y rellena las credenciales de MySQL (`DB_USER`, `DB_PASSWORD`), las de Mailgun y la clave JWT.
 `webapp/.env` está en `.gitignore`; no lo subas al repositorio.
 Todas las variables son obligatorias para arrancar el backend.
 
@@ -64,7 +70,10 @@ Las imágenes subidas se guardan en `~/scanticket-uploads/receipts` (`app.upload
    ```
    Abre `http://localhost:3000/scanticket`. Las peticiones a la API se redirigen al puerto 8080.
 
-La BD es H2 en memoria: se recrea en cada arranque a partir de `schema.sql` y `data.sql`.
+La BD es MySQL y persiste entre arranques. Flyway aplica al arrancar las migraciones de `db/migration` que falten.
+Para cambiar el esquema, añade una migración nueva (`V3__...sql`); no edites las ya aplicadas.
+Sin MySQL, `mvn spring-boot:run -Dskip.yarn -Ph2` usa H2 en memoria, que se recrea en cada arranque.
+Los tests usan siempre H2 en memoria.
 
 ## Tests
 
