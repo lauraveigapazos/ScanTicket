@@ -139,19 +139,21 @@ const ReceiptUploadCard = ({ onUploadSuccess }) => {
                         )}
                     </div>
 
-                    <fieldset className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-gray font-sans" disabled={loading}>
+                    <fieldset className="flex flex-wrap justify-center gap-x-8 gap-y-2" disabled={loading}>
                         <legend className="sr-only">Opciones de lectura</legend>
-                        <label className="flex items-center gap-2 cursor-pointer">
+                        <label className="checkbox-label">
                             <input
                                 type="checkbox"
+                                className="checkbox"
                                 checked={rotated}
                                 onChange={(e) => setRotated(e.target.checked)}
                             />
                             Ticket girado
                         </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
+                        <label className="checkbox-label">
                             <input
                                 type="checkbox"
+                                className="checkbox"
                                 checked={crumpled}
                                 onChange={(e) => setCrumpled(e.target.checked)}
                             />
@@ -159,7 +161,7 @@ const ReceiptUploadCard = ({ onUploadSuccess }) => {
                         </label>
                     </fieldset>
                     {(rotated || crumpled) && (
-                        <p className="text-xs text-cambridge font-sans">
+                        <p className="upload-area-subtitle text-center">
                             La lectura tardará algo más.
                         </p>
                     )}

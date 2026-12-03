@@ -51,6 +51,19 @@
         @apply text-melon text-sm mt-1 font-sans;
     }
 
+    .checkbox-label {
+        @apply flex items-center gap-2 text-sm font-semibold font-heading text-slate-gray
+        cursor-pointer select-none transition-colors duration-200
+        has-[:checked]:text-myrtle
+        has-[:disabled]:opacity-50 has-[:disabled]:cursor-not-allowed;
+    }
+
+    .checkbox {
+        @apply size-4 accent-myrtle cursor-pointer rounded
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-cambridge focus-visible:ring-offset-2
+        disabled:cursor-not-allowed;
+    }
+
     /* ===== CARDS ===== */
     .card {
         @apply bg-white rounded-xl shadow-sm border border-timberwolf p-5;
