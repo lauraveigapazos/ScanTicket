@@ -363,7 +363,7 @@ public class ReceiptServiceTest {
 
 
     @Test
-    public void testDeleteReceipt_Success(){
+    public void testDeleteReceipt_Success() throws InstanceNotFoundException {
 
         when(receiptDao.findByIdAndUserId(1L, 1L)).thenReturn(Optional.of(testReceipt));
 
@@ -373,8 +373,16 @@ public class ReceiptServiceTest {
         verify(receiptDao, times(1)).delete(testReceipt);
     }
 
-    @Test(expected = RuntimeException.class)
-    public void testDeleteReceipt_NotFound(){
+    @Test(expected = InstanceNotFoundException.class)
+    public void testFindReceipt_NotFound() throws InstanceNotFoundException {
+
+        when(receiptDao.findByIdAndUserId(999L, 1L)).thenReturn(Optional.empty());
+
+        receiptService.findReceipt(1L, 999L);
+    }
+
+    @Test(expected = InstanceNotFoundException.class)
+    public void testDeleteReceipt_NotFound() throws InstanceNotFoundException {
 
         when(receiptDao.findByIdAndUserId(999L, 1L)).thenReturn(Optional.empty());
 

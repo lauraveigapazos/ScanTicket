@@ -23,14 +23,14 @@ public interface ReceiptService {
 
     Receipt mapOcrDataToReceipt(User user, Map<String, Object> ocrData);
 
-    Receipt findReceipt(Long userId, Long receiptId);
+    Receipt findReceipt(Long userId, Long receiptId) throws InstanceNotFoundException;
 
     List<Receipt> findReceiptsByUser(Long userId);
 
     void updateReceipt(Long userId, Long receiptId, String store, String storeCif, LocalDate date, LocalTime time,
                        String address, String phoneNumber, BigDecimal subtotal, BigDecimal taxAmount, BigDecimal total,
                        String paymentMethod, List<ReceiptItem> items) throws InstanceNotFoundException;
-    void deleteReceipt(Long userId, Long receiptId);
+    void deleteReceipt(Long userId, Long receiptId) throws InstanceNotFoundException;
 
     List<Receipt> findReceiptsByDateRange(Long userId, LocalDate startDate, LocalDate endDate);
 }

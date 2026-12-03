@@ -1,5 +1,7 @@
 package es.udc.tfg.scanticket.rest.dtos;
 
+import org.springframework.util.StringUtils;
+
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -36,7 +38,7 @@ public class LoginParamsDto {
 	 * @param userName the new user name
 	 */
 	public void setUserName(String userName) {
-		this.userName = userName.trim();
+		this.userName = StringUtils.trimWhitespace(userName);
 	}
 
 	/**

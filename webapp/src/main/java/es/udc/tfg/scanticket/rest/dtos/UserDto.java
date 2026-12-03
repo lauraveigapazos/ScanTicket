@@ -1,6 +1,8 @@
 package es.udc.tfg.scanticket.rest.dtos;
 
 import jakarta.validation.constraints.Email;
+import org.springframework.util.StringUtils;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -60,10 +62,10 @@ public class UserDto {
 	public UserDto(Long id, String userName, String firstName, String lastName, String email, byte[] profilePicture, String role) {
 
 		this.id = id;
-		this.userName = userName != null ? userName.trim() : null;
-		this.firstName = firstName.trim();
-		this.lastName = lastName.trim();
-		this.email = email.trim();
+		this.userName = StringUtils.trimWhitespace(userName);
+		this.firstName = StringUtils.trimWhitespace(firstName);
+		this.lastName = StringUtils.trimWhitespace(lastName);
+		this.email = StringUtils.trimWhitespace(email);
 		this.profilePicture = profilePicture;
 		this.role = role;
 		
@@ -104,7 +106,7 @@ public class UserDto {
 	 * @param userName the new user name
 	 */
 	public void setUserName(String userName) {
-		this.userName = userName.trim();
+		this.userName = StringUtils.trimWhitespace(userName);
 	}
 
 	/**
@@ -144,7 +146,7 @@ public class UserDto {
 	 * @param firstName the new first name
 	 */
 	public void setFirstName(String firstName) {
-		this.firstName = firstName.trim();
+		this.firstName = StringUtils.trimWhitespace(firstName);
 	}
 
 	/**
@@ -164,7 +166,7 @@ public class UserDto {
 	 * @param lastName the new last name
 	 */
 	public void setLastName(String lastName) {
-		this.lastName = lastName.trim();
+		this.lastName = StringUtils.trimWhitespace(lastName);
 	}
 
 	/**
@@ -185,7 +187,7 @@ public class UserDto {
 	 * @param email the new email
 	 */
 	public void setEmail(String email) {
-		this.email = email.trim();
+		this.email = StringUtils.trimWhitespace(email);
 	}
 
 	public byte[] getProfilePicture() {

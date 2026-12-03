@@ -91,16 +91,11 @@ public class ReceiptController {
     }
 
     @GetMapping("/{receiptId}")
-    public ResponseEntity<ReceiptDto> getReceipt(@RequestAttribute Long userId, @PathVariable Long receiptId){
+    public ResponseEntity<ReceiptDto> getReceipt(@RequestAttribute Long userId, @PathVariable Long receiptId)
+            throws InstanceNotFoundException {
 
-        try {
-            Receipt receipt = receiptService.findReceipt(userId, receiptId);
-            ReceiptDto receiptDto = ReceiptConversor.toReceiptDto(receipt);
-            return ResponseEntity.ok(receiptDto);
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        Receipt receipt = receiptService.findReceipt(userId, receiptId);
+        return ResponseEntity.ok(ReceiptConversor.toReceiptDto(receipt));
     }
     @GetMapping
     public ResponseEntity<List<ReceiptDto>> getUserReceipts(@RequestAttribute Long userId){

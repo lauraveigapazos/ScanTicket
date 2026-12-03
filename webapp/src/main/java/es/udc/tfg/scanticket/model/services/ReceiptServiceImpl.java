@@ -198,9 +198,9 @@ public class ReceiptServiceImpl implements ReceiptService{
 
     @Override
     @Transactional(readOnly = true)
-    public Receipt findReceipt(Long userId, Long receiptId) {
+    public Receipt findReceipt(Long userId, Long receiptId) throws InstanceNotFoundException {
         return receiptDao.findByIdAndUserId(receiptId, userId)
-                .orElseThrow(() -> new RuntimeException("Receipt not found or access denied"));
+                .orElseThrow(() -> new InstanceNotFoundException("project.entities.receipt", receiptId));
     }
 
     @Override
@@ -259,9 +259,9 @@ public class ReceiptServiceImpl implements ReceiptService{
 
 
     @Override
-    public void deleteReceipt(Long userId, Long receiptId) {
+    public void deleteReceipt(Long userId, Long receiptId) throws InstanceNotFoundException {
         Receipt receipt = receiptDao.findByIdAndUserId(receiptId, userId)
-                .orElseThrow(() -> new RuntimeException("Receipt not found or access denied"));
+                .orElseThrow(() -> new InstanceNotFoundException("project.entities.receipt", receiptId));
 
         receiptDao.delete(receipt);
     }
