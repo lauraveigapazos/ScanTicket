@@ -24,6 +24,7 @@ import java.util.*;
 
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
@@ -203,7 +204,7 @@ public class ReceiptServiceTest {
 
         //mock dependencies
         when(userService.findUserById(1L)).thenReturn(testUser);
-        when(ocrService.extractReceiptData(anyString())).thenReturn(createMockOcrData());
+        when(ocrService.extractReceiptData(anyString(), anyBoolean(), anyBoolean())).thenReturn(createMockOcrData());
         when(receiptDao.save(any(Receipt.class))).thenReturn(testReceipt);
 
         byte[] content = "fake image".getBytes();
@@ -218,12 +219,12 @@ public class ReceiptServiceTest {
         ReceiptService spyService = spy(receiptService);
         doReturn("/fake/path/receipt_1_123456.jpg").when(spyService).saveUploadedFile(file, 1L);
 
-        Receipt result = spyService.uploadReceipt(1L, file);
+        Receipt result = spyService.uploadReceipt(1L, file, false, false);
 
         assertNotNull(result);
         assertEquals("Test Store", result.getStore());
         verify(userService, times(1)).findUserById(1L);
-        verify(ocrService, times(1)).extractReceiptData(anyString());
+        verify(ocrService, times(1)).extractReceiptData(anyString(), anyBoolean(), anyBoolean());
         verify(receiptDao, times(1)).save(any(Receipt.class));
     }
 

@@ -65,7 +65,8 @@ public class ReceiptController {
     }
 
     @PostMapping
-    public ResponseEntity<ReceiptDto> uploadReceipt(@RequestAttribute Long userId, @RequestParam("image") MultipartFile imageFile)
+    public ResponseEntity<ReceiptDto> uploadReceipt(@RequestAttribute Long userId, @RequestParam("image") MultipartFile imageFile,
+            @RequestParam(defaultValue = "false") boolean rotated, @RequestParam(defaultValue = "false") boolean crumpled)
             throws InvalidImageException, ReceiptProcessingException, InstanceNotFoundException{
 
         User user = userService.loginFromId(userId);
@@ -79,7 +80,7 @@ public class ReceiptController {
             throw new InvalidImageException("El archivo debe ser una imagen válida", imageFile.getOriginalFilename());
         }
 
-        Receipt receipt = receiptService.uploadReceipt(userId, imageFile);
+        Receipt receipt = receiptService.uploadReceipt(userId, imageFile, rotated, crumpled);
         ReceiptDto receiptDto = ReceiptConversor.toReceiptDto(receipt);
 
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()

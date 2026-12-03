@@ -44,7 +44,7 @@ public class ReceiptServiceImpl implements ReceiptService{
     }
 
     @Override
-    public Receipt uploadReceipt(Long userId, MultipartFile imageFile) throws InstanceNotFoundException, InvalidImageException, ReceiptProcessingException {
+    public Receipt uploadReceipt(Long userId, MultipartFile imageFile, boolean rotated, boolean crumpled) throws InstanceNotFoundException, InvalidImageException, ReceiptProcessingException {
 
         User user = userService.findUserById(userId);
 
@@ -54,7 +54,7 @@ public class ReceiptServiceImpl implements ReceiptService{
 
         try{
             String imagePath = saveUploadedFile(imageFile, userId);
-            Map<String, Object> ocrData = ocrService.extractReceiptData(imagePath);
+            Map<String, Object> ocrData = ocrService.extractReceiptData(imagePath, rotated, crumpled);
 
             log.info("OCR Data extracted: {}", ocrData);
             log.info("Date from OCR: {}", ocrData.get("date"));

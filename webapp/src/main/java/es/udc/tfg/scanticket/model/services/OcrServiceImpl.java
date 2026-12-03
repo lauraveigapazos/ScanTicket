@@ -32,6 +32,7 @@ public class OcrServiceImpl implements OcrService {
     private static final String CONFIG_PATH = "src/main/resources/python_ocr/config.yml";
     private static final String RESULT_PREFIX = "RESULT ";
     private static final long TIMEOUT_SECONDS = 120;
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     //python worker to load models only once
     private Process worker;
@@ -73,14 +74,17 @@ public class OcrServiceImpl implements OcrService {
     }
     
     @Override
-    public synchronized Map<String, Object> extractReceiptData(String imagePath) throws IOException, InterruptedException {
+    public synchronized Map<String, Object> extractReceiptData(String imagePath, boolean rotated, boolean crumpled)
+            throws IOException, InterruptedException {
+
+        long start = System.nanoTime();
 
         try {
             if (worker == null || !worker.isAlive()) {
                 startWorker();
             }
 
-            toWorker.write(imagePath);
+            toWorker.write(JSON.writeValueAsString(Map.of("path", imagePath, "rotated", rotated, "crumpled", crumpled)));
             toWorker.newLine();
             toWorker.flush();
 
@@ -90,6 +94,9 @@ public class OcrServiceImpl implements OcrService {
             if (result.containsKey("error")) {
                 throw new RuntimeException("OCR process failed: " + result.get("error"));
             }
+
+            log.info("OCR done in {} ms (rotated={}, crumpled={})",
+                    TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start), rotated, crumpled);
 
             return result;
 

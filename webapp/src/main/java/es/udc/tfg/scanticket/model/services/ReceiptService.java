@@ -17,7 +17,7 @@ import java.util.Map;
 
 public interface ReceiptService {
 
-    Receipt uploadReceipt(Long userId, MultipartFile imageFile) throws InstanceNotFoundException, InvalidImageException, ReceiptProcessingException;
+    Receipt uploadReceipt(Long userId, MultipartFile imageFile, boolean rotated, boolean crumpled) throws InstanceNotFoundException, InvalidImageException, ReceiptProcessingException;
 
     String saveUploadedFile(MultipartFile file, Long userId) throws IOException, InvalidImageException;
 

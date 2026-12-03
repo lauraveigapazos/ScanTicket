@@ -196,6 +196,42 @@ describe("ReceiptUploadCard", () => {
     expect(uploadReceipt.mock.calls[0][0].get("image")).toBe(image);
     expect(screen.getByText("Formato no soportado")).toBeInTheDocument();
   });
+
+  it("sends both OCR options as false by default", async () => {
+    renderWithRouter(<ReceiptUploadCard />);
+
+    selectFile(new File(["x"], "ticket.jpg", { type: "image/jpeg" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Subir recibo" }));
+
+    const formData = uploadReceipt.mock.calls[0][0];
+    expect(formData.get("rotated")).toBe("false");
+    expect(formData.get("crumpled")).toBe("false");
+  });
+
+  it("sends the ticked OCR options with the image", async () => {
+    renderWithRouter(<ReceiptUploadCard />);
+
+    selectFile(new File(["x"], "ticket.jpg", { type: "image/jpeg" }));
+    fireEvent.click(await screen.findByLabelText("Ticket girado"));
+    fireEvent.click(screen.getByLabelText("Ticket arrugado"));
+    expect(screen.getByText("La lectura tardará algo más.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Subir recibo" }));
+
+    const formData = uploadReceipt.mock.calls[0][0];
+    expect(formData.get("rotated")).toBe("true");
+    expect(formData.get("crumpled")).toBe("true");
+  });
+
+  it("clears the OCR options on cancel", async () => {
+    renderWithRouter(<ReceiptUploadCard />);
+
+    selectFile(new File(["x"], "ticket.jpg", { type: "image/jpeg" }));
+    fireEvent.click(await screen.findByLabelText("Ticket girado"));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    selectFile(new File(["x"], "ticket.jpg", { type: "image/jpeg" }));
+
+    expect(await screen.findByLabelText("Ticket girado")).not.toBeChecked();
+  });
 });
 
 describe("ReceiptUpload", () => {

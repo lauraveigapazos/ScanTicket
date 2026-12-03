@@ -39,12 +39,14 @@ def preprocess_image(image_path):
         
     return img
     
-def extract_text_from_image(image_path, ocr):
+def extract_text_from_image(image_path, ocr, rotated=False, crumpled=False):
 
     processed_img = preprocess_image(image_path)
 
-    # structure results
-    results = ocr.predict(processed_img)
+    # per-call options: whole-page orientation for rotated photos, unwarping for crumpled ones
+    results = ocr.predict(processed_img,
+                          use_doc_orientation_classify=rotated,
+                          use_doc_unwarping=crumpled)
     data = results[0] if isinstance(results, list) and len(results) > 0 else {}
     rec_texts = data.get("rec_texts", [])
     rec_scores = data.get("rec_scores", [])
@@ -64,14 +66,14 @@ def extract_text_from_image(image_path, ocr):
 
     return extracted_text, ocr_details, processed_img
     
-def process(image_path, config, ocr, classifier):
+def process(image_path, config, ocr, classifier, rotated=False, crumpled=False):
 
     #check image exists
     if not Path(image_path).exists():
         raise FileNotFoundError(f"Image file not found: {image_path}")
 
     #extract text
-    extracted_text, ocr_details, processed_img = extract_text_from_image(image_path, ocr)
+    extracted_text, ocr_details, processed_img = extract_text_from_image(image_path, ocr, rotated, crumpled)
 
     # parse receipt
     receipt = parse_receipt_text(extracted_text, config=config)
@@ -81,27 +83,31 @@ def process(image_path, config, ocr, classifier):
 
 def main():
     """
-    long-lived worker: models load once, then each stdin line is an image path.
+    long-lived worker: models load once, then each stdin line is a JSON request:
+    {"path": "<image path>", "rotated": false, "crumpled": false}
     """
 
     config_path = sys.argv[1] if len(sys.argv) > 1 else "config.yml"
 
     # load everything once (the slow part)
     config = read_config(config_path)
-    #skips whole-page orientation and unwarping-> re-enable both if rotated or crumpled photos read badly
+    # orientation and unwarping models must load here so a request can turn them on;
+    # each request switches them off unless the user ticks "rotated" or "crumpled"
     ocr = PaddleOCR(lang=DEFAULT_LANGUAGE,
-                    use_doc_orientation_classify=False,
-                    use_doc_unwarping=False,
+                    use_doc_orientation_classify=True,
+                    use_doc_unwarping=True,
                     use_textline_orientation=True)
     classifier = ProductCategorizer()
 
     for line in sys.stdin:
-        image_path = line.strip()
-        if not image_path:
+        if not line.strip():
             continue
 
         try:
-            result = process(image_path, config, ocr, classifier)
+            request = json.loads(line)
+            result = process(request["path"], config, ocr, classifier,
+                             rotated=request.get("rotated") is True,
+                             crumpled=request.get("crumpled") is True)
         except Exception as e:
             result = {"error": str(e), "type": type(e).__name__}
 

@@ -3,7 +3,9 @@ package es.udc.tfg.scanticket.rest;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -137,13 +139,49 @@ public class ReceiptControllerTest {
         Map<String, Object> ocrData = new HashMap<>();
         ocrData.put("store", "Froiz");
         ocrData.put("total", 3.58);
-        when(ocrService.extractReceiptData(anyString())).thenReturn(ocrData);
+        when(ocrService.extractReceiptData(anyString(), anyBoolean(), anyBoolean())).thenReturn(ocrData);
 
         mockMvc.perform(multipart("/api/receipts").file(image("ticket.jpg", "image/jpeg")).header("Authorization", auth))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.store").value("Froiz"))
                 .andExpect(jsonPath("$.userId").value(user.getId()));
+
+    }
+
+    @Test
+    public void testUploadReceipt_DefaultsToNoOcrOptions() throws Exception {
+
+        when(ocrService.extractReceiptData(anyString(), anyBoolean(), anyBoolean())).thenReturn(Map.of("total", 1.0));
+
+        mockMvc.perform(multipart("/api/receipts").file(image("ticket.jpg", "image/jpeg")).header("Authorization", auth))
+                .andExpect(status().isCreated());
+
+        verify(ocrService).extractReceiptData(anyString(), eq(false), eq(false));
+
+    }
+
+    @Test
+    public void testUploadReceipt_PassesOcrOptions() throws Exception {
+
+        when(ocrService.extractReceiptData(anyString(), anyBoolean(), anyBoolean())).thenReturn(Map.of("total", 1.0));
+
+        mockMvc.perform(multipart("/api/receipts").file(image("ticket.jpg", "image/jpeg"))
+                .param("rotated", "true").param("crumpled", "true").header("Authorization", auth))
+                .andExpect(status().isCreated());
+
+        verify(ocrService).extractReceiptData(anyString(), eq(true), eq(true));
+
+    }
+
+    @Test
+    public void testUploadReceipt_InvalidOcrOption() throws Exception {
+
+        mockMvc.perform(multipart("/api/receipts").file(image("ticket.jpg", "image/jpeg"))
+                .param("rotated", "maybe").header("Authorization", auth))
+                .andExpect(status().isBadRequest());
+
+        verify(ocrService, never()).extractReceiptData(anyString(), anyBoolean(), anyBoolean());
 
     }
 
@@ -156,7 +194,7 @@ public class ReceiptControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.globalError").isNotEmpty());
 
-        verify(ocrService, never()).extractReceiptData(anyString());
+        verify(ocrService, never()).extractReceiptData(anyString(), anyBoolean(), anyBoolean());
 
     }
 
@@ -179,7 +217,7 @@ public class ReceiptControllerTest {
     @Test
     public void testUploadReceipt_OcrFailure() throws Exception {
 
-        when(ocrService.extractReceiptData(anyString())).thenThrow(new RuntimeException("worker died"));
+        when(ocrService.extractReceiptData(anyString(), anyBoolean(), anyBoolean())).thenThrow(new RuntimeException("worker died"));
 
         mockMvc.perform(multipart("/api/receipts").file(image("ticket.jpg", "image/jpeg")).header("Authorization", auth))
                 .andExpect(status().isInternalServerError())

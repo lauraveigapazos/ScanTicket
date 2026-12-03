@@ -7,6 +7,8 @@ const ReceiptUploadCard = ({ onUploadSuccess }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
+    const [rotated, setRotated] = useState(false);
+    const [crumpled, setCrumpled] = useState(false);
 
     const handleFileSelect = (e) => {
         const selectedFile = e.target.files?.[0];
@@ -44,6 +46,8 @@ const ReceiptUploadCard = ({ onUploadSuccess }) => {
 
         const formData = new FormData();
         formData.append('image', file);
+        formData.append('rotated', rotated);
+        formData.append('crumpled', crumpled);
 
         uploadReceipt(
             formData,
@@ -55,6 +59,8 @@ const ReceiptUploadCard = ({ onUploadSuccess }) => {
                     setFile(null);
                     setPreview(null);
                     setSuccess(null);
+                    setRotated(false);
+                    setCrumpled(false);
 
                     if (onUploadSuccess) {
                         onUploadSuccess(response);
@@ -78,6 +84,8 @@ const ReceiptUploadCard = ({ onUploadSuccess }) => {
         setPreview(null);
         setError(null);
         setSuccess(null);
+        setRotated(false);
+        setCrumpled(false);
     };
 
     return (
@@ -130,6 +138,31 @@ const ReceiptUploadCard = ({ onUploadSuccess }) => {
                             </div>
                         )}
                     </div>
+
+                    <fieldset className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-gray font-sans" disabled={loading}>
+                        <legend className="sr-only">Opciones de lectura</legend>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={rotated}
+                                onChange={(e) => setRotated(e.target.checked)}
+                            />
+                            Ticket girado
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={crumpled}
+                                onChange={(e) => setCrumpled(e.target.checked)}
+                            />
+                            Ticket arrugado
+                        </label>
+                    </fieldset>
+                    {(rotated || crumpled) && (
+                        <p className="text-xs text-cambridge font-sans">
+                            La lectura tardará algo más.
+                        </p>
+                    )}
 
                     <div className="flex gap-3">
                         <button

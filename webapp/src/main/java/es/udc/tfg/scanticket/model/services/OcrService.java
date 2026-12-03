@@ -5,7 +5,11 @@ import java.util.Map;
 
 public interface OcrService {
 
-    Map<String, Object> extractReceiptData(String imagePath)
+    /**
+     * @param rotated  enable whole-page orientation detection
+     * @param crumpled enable document unwarping
+     */
+    Map<String, Object> extractReceiptData(String imagePath, boolean rotated, boolean crumpled)
             throws IOException, InterruptedException;
 
     String readProcessOutput(Process process) throws IOException;
